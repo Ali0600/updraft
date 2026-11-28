@@ -434,3 +434,21 @@ and surfaced seven errors in code that had been "passing" all along.
 
 **Takeaway:** typecheck the shipped surface in isolation, not just the whole
 repo. A dependency reached through a test file is not a declared dependency.
+
+## A digest pin guards an image's content, not its existence
+
+Pinning `minio/minio@sha256:…` meant nobody could swap what the tests ran
+against. It did nothing about the publisher deleting the repository, which is
+what happened: every pull started failing with `pull access denied`. The pin
+failed closed, which is the right way to fail, but a pin is an integrity
+control, not an availability one.
+
+**Why it came up:** CI went red on a README-only commit on 2026-11-28. The
+previous run, green, was on 2026-09-05; CI here runs only on push and pull
+request, so nothing ran in between to notice the image had gone. See
+DECISIONS.md D20.
+
+**Takeaway:** for each third-party image a gate pulls, ask who keeps it alive.
+For the ones the gate cannot run without, either mirror them into a registry you
+control or run CI on a schedule, so outside rot shows up on its own date rather
+than on an unrelated commit.
