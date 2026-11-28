@@ -309,27 +309,6 @@ content-addressed asset. It checks that the manifest matches the export byte
 for byte, that asset keys equal Metro's own MD5 filenames, and that a repeat
 publish uploads nothing. Run `npm install` in `example-app/` first.
 
-## Experience Gained
-
-- Implemented the Expo Updates v1 protocol from its spec — content-addressed assets,
-  `multipart/mixed` envelopes, RSA signing — proved against the real `expo-updates` 57.0.12
-  client, capturing its live traffic through a logging proxy to settle header formats and
-  signature placement that no specification documents.
-- Built RSA code signing end to end, with 10-year certificates and fail-closed key checks at
-  boot, checked against an independent cryptographic implementation to prove interoperability
-  rather than self-consistency, then proved the negative case: a device refuses an update
-  signed with the wrong key.
-- Designed a deduplicating blob store over local disk or 4 S3-compatible services (S3, MinIO, R2,
-  B2), tested against a real MinIO in CI, cutting repeat publishes to 0 bytes transferred.
-- Automated 4 CI gates (lint, typecheck, test, build) over a Node version matrix, with SHA-pinned
-  actions, least-privilege permissions, and verify-before-publish on every release.
-- Built a multi-stage Docker image that runs as an unprivileged user, cutting size 28% and fixing
-  a container-only crash from a prebuilt binary needing newer glibc than the base image.
-- Hardened the service from the first endpoint: fail-closed config, bearer auth, traversal-safe
-  asset paths, a checksummed mutation harness, and 2 fixes from a first-principles audit.
-- Instrumented operations with a bounded Prometheus label budget, dependency-free liveness and
-  cached readiness probes, and 3 reversible release actions on append-only state.
-
 ## Prior art
 
 This project learns from, and gratefully credits, several MIT-licensed
