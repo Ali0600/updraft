@@ -44,8 +44,10 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # Started with `docker run` rather than a `services:` block: service
-      # containers cannot pass a command, and minio/minio does nothing without
-      # `server /data`. Digest-pinned like every third-party action here.
+      # containers cannot pass a command, and the server does nothing without
+      # `server /data`. The image is pgsty/silo, the maintained MinIO fork
+      # (minio/minio was deleted from Docker Hub), digest-pinned like every
+      # third-party action here.
       - name: Start MinIO
         run: .github/scripts/start-minio.sh
 

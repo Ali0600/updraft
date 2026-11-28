@@ -14,8 +14,43 @@ options are kept because the reasoning behind them is worth revisiting.
 - **npm package publishing** — blocked on an npm account and a final package
   name (`updraft` is taken there; `updraft-ota`/`updraft-cli` are free). GHCR
   is done. (See D10.)
+- **A second, independent S3 server for the contract suite** (RustFS or
+  Versity Gateway) — would catch error shapes that are MinIO-lineage quirks
+  rather than S3 behaviour. (See D20.)
 
 ---
+
+## D20 — Which S3 server the tests run against, now that minio/minio is gone (2026-11-28)
+
+**Fork:** every job that starts the S3 test server failed with `pull access
+denied for minio/minio`. Checked 2026-11-28: the Docker Hub API answers 404 for
+the repository (deleted, not made private), Quay grants anonymous pulls no
+actions, and the upstream `minio/minio` GitHub repository is archived. A digest
+pin cannot survive the repository being deleted.
+
+| Option | Tradeoff |
+| --- | --- |
+| `pgsty/silo` — the community fork of the MinIO server | Same server, same `MINIO_*` env vars and `/minio/health/*` paths, so it is a one-line image change and D12's error table still describes it. Regular security releases. A single-vendor fork, and it has been renamed once already (`pgsty/minio` → `pgsty/silo`, 2026-08-06) |
+| RustFS (`rustfs/rustfs`) | Apache-2.0, very active, MinIO-compatible API. A different implementation: the error shapes and bucket-policy support would have to be re-measured, and the 1.0 line is weeks old |
+| Versity Gateway (`versity/versitygw`) | Apache-2.0, steady releases. Different CLI, env vars and health path, so both scripts change, for no gain over RustFS |
+| A mirror of the last minio/minio build (e.g. `dappros/minio`) | Claims to be the last upstream build byte for byte, but is frozen there with no security fixes, and trust rests on an unknown re-publisher |
+| `quay.io/minio/minio` | Not an option: anonymous pulls are refused |
+
+**Chosen:** `pgsty/silo`, pinned by the digest of the multi-arch index of
+`RELEASE.2026-11-12T00-00-00Z`
+(`sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329`,
+read from the registry and matching the release notes). It is the narrowest
+change: the error-shape tests in `s3.test.ts`, the bucket policy in
+`scripts/e2e-s3.sh` and the health probe all passed against it unmodified.
+
+- RustFS / Versity Gateway: **deferred — worth trying**, as a *second* server
+  beside Silo rather than a replacement, to tell S3 behaviour from MinIO quirks.
+- Mirror of the old build: **rejected** — unmaintained and of unknown provenance.
+- Quay: **rejected** — not pullable anonymously.
+
+**Revisit hook:** `MINIO_IMAGE` in `.github/scripts/start-minio.sh` and in
+`scripts/e2e-s3.sh`, which must change together. A second server would be a
+matrix over that variable in the `check` job.
 
 ## D19 — Stream asset responses instead of buffering them (2026-08-06)
 

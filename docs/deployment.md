@@ -84,7 +84,7 @@ For anything other than AWS, set an endpoint. Path-style addressing turns on
 automatically when one is present, which is what these services need:
 
 ```bash
-# MinIO
+# MinIO, or Silo (pgsty/silo), its maintained fork
 S3_ENDPOINT=http://minio:9000
 # Cloudflare R2
 S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com

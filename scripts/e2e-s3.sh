@@ -25,7 +25,10 @@ TOKEN="e2e-token-0123456789abcdef0123456789abcdef"
 # Test-only credentials for containers bound to loopback and destroyed on exit.
 MINIO_USER="updraft-e2e-key"
 MINIO_PASS="updraft-e2e-secret-0123456789"
-MINIO_IMAGE="minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e"
+# PGSTY Silo, the maintained fork of the MinIO server: minio/minio is gone
+# from Docker Hub. Same digest as .github/scripts/start-minio.sh; see
+# DECISIONS.md D20.
+MINIO_IMAGE="docker.io/pgsty/silo@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FIXTURE="${ROOT}/packages/server/test/fixtures/export-basic"
 WORK="$(mktemp -d)"
